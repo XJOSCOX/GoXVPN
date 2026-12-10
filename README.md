@@ -12,11 +12,12 @@ GoXVPN is a private Tailscale exit node for authorized phones and laptops. It ro
 | Firmware | Secure Boot with Microsoft UEFI CA, vTPM enabled |
 | Lifecycle | Automatic start after host boot and guest shutdown on host shutdown |
 
-**P2 complete.** The VM is off with verified Ubuntu Server 24.04.5 installation media attached. Ubuntu installation and Tailscale enrollment await owner review.
+**P3 local setup.** Ubuntu Server 24.04.5 LTS is installed and GoXVPN is configured as a Tailscale exit node. Owner sign-in, exit approval, and device enrollment are pending. [Owner enrollment](docs/enrollment.md)
 
 - [Architecture](docs/architecture.md) and [network setup](docs/network-boundary.md)
 - [Host readiness and storage budget](docs/host-readiness.md)
 - [Operations and recovery](docs/operations.md)
+- [Owner enrollment](docs/enrollment.md)
 - [Security](SECURITY.md) and [acceptance criteria](docs/acceptance.md)
 - [P1–P6 task register](docs/task-register.md)
 
