@@ -1,0 +1,36 @@
+# Host evidence and local settings
+/evidence/
+*.local.*
+.env
+.env.*
+!.env.example
+*.log
+*.blg
+*.etl
+*.evtx
+*.pcap
+*.pcapng
+
+# Enrollment credentials and node identity
+tailscaled.state*
+*.key
+*.pem
+*.pfx
+*.p12
+*.kdbx
+/secrets/
+
+# Installation and VM artifacts
+*.iso
+*.vhd
+*.vhdx
+*.avhdx
+*.vmcx
+*.vmrs
+*.vmgs
+*.vmrs.*
+/backups/
+
+Thumbs.db
+Desktop.ini
+.DS_Store

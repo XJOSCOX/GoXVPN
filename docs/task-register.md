@@ -1,0 +1,10 @@
+# Phased task register
+
+| Phase | Tasks | Exit gate | Status |
+| --- | --- | --- | --- |
+| P1 · Architecture and host readiness | Initialize Git. Record host capacity, current load, Hyper-V allocation, disk health and network inventory. Define isolation, identity, recovery and test requirements | Owner reviews the evidence and proposed independent boundary. Resolve A01 blockers before provisioning | P1.2 inventory and design delivered for owner review. See [host readiness](host-readiness.md) |
+| P2 · Isolated network and VM | Confirm storage growth budget, representative peak and conflict-free upstream isolation. Verify installation media. Stage the dedicated firewall path, build the Gen 2 VM and target VHDX, install minimal Ubuntu, apply hardening and verify normal startup with exit approval disabled | A01, A02 and A06, with A11 baseline and post-staging checks | Pending owner review |
+| P3 · Tailscale exit enablement | Define private tailnet and grants, enroll node, install persistent firewall and startup dependencies, verify DNS/IPv6 policy, enable and approve the exit for test devices | A03, A04 and A07 with test users | Pending |
+| P4 · Security and resilience validation | Run positive and negative acceptance checks, verify independent enforcement and public aliases, exercise failure/recovery cases, and measure workload impact | A03–A08, A10 and A11 with evidence | Pending |
+| P5 · Production cutover | Validate encrypted restore, remove temporary access, review evidence, enroll approved clients and enable health alerting. Verify operator recovery and roll back on a failed hard gate | All acceptance checks pass for released scope and operator accepts service | Pending |
+| P6 · Operations and maintenance | Review membership and health, patch host and guest, watch capacity, verify protected prefixes after route or WAN changes, exercise restore and re-run acceptance after material changes | Initial operating checklist and recurring responsibilities handed over, with periodic reviews thereafter | Pending |
