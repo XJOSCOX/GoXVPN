@@ -1,6 +1,6 @@
 # Acceptance criteria
 
-Use authorized test devices and operator-controlled endpoints. Keep raw observations outside Git.
+Use authorized test devices and operator-controlled endpoints. Keep raw observations outside Git. The [P4 validation record](p4-validation.md) lists local results and checks still open for owner review.
 
 | Gate | Pass condition |
 | --- | --- |
