@@ -1,23 +1,21 @@
 # Operations and recovery
 
-## Startup and health
+Hyper-V is configured to start GoXVPN 60 seconds after host boot and request a graceful guest shutdown when the host shuts down. The shutdown integration service is enabled. Test it once Ubuntu is installed. Keep automatic checkpoints disabled on the VPN VM to control disk growth.
 
-Configure Hyper-V to always start GoXVPN when the host starts. Begin with a 60-second delay, then validate startup with the firewall and selected egress path ready. Set automatic stop to guest shutdown and verify Hyper-V guest shutdown integration. Disable automatic checkpoints and plan recovery through approved backups. Host sleep and hibernation interrupt service. Verify the approved host power policy, and confirm firmware power-return behavior separately if recovery after a power loss is required. [Hyper-V startup and shutdown behavior](https://learn.microsoft.com/en-us/windows/win32/hyperv_v2/msvm-virtualsystemsettingdata)
+## Installation handoff
 
-Enable `tailscaled` at boot and require validated firewall policy before enabling forwarding and starting the daemon. Use systemd restart-on-failure with an initial 10-second retry delay and a limit of five attempts in five minutes. Keep enrollment across restarts. When rate-limited or when a firewall dependency fails, alert the operator and recover via console after correcting the cause. Keep VPN forwarding disabled until both boundaries are confirmed. Never recover by bypassing an isolation rule or by publishing an inbound management port.
+P2 left the VM off with the blank VHDX first and the verified Ubuntu Server 24.04.5 AMD64 DVD next. Its SHA256 matched Canonical's signed manifest before and after copying the ISO into the deployment directory.
 
-Use an operator-controlled check from outside the residence with an approved client. Check exit availability, expected residential IPv4 and DNS, alongside host/guest service state and disk headroom. Alert after three consecutive one-minute failures, or immediately upon evidence of an isolation breach. Collect bounded service and denial logs. Keep identities and public addresses in restricted evidence. Initial recovery targets are service usable within five minutes of a normal host start and within two minutes of a single `tailscaled` crash. Measure from the relevant start event with residential connectivity available.
+```text
+97f3d7ffb032c3eb3b23d2c8be9cc76e60c2c1f2c0146ba5ba9fe01cafae0fd8
+```
 
-## Failure handling
+After owner review, start the VM in VMConnect and select Ubuntu Server (minimized) in the installer. Use the VM's 20 GiB system disk and the Default Switch DHCP lease. Leave optional OpenSSH and extra service packages unselected. [Official Ubuntu 24.04 releases](https://releases.ubuntu.com/24.04/) · [Ubuntu image verification](https://ubuntu.com/tutorials/how-to-verify-ubuntu)
 
-| Condition | Expected behavior and recovery |
-| --- | --- |
-| Firewall absent, rules invalid or independent enforcement unverified | Keep forwarding disabled and the exit unavailable. Disconnect its vNIC if the independent boundary is in doubt. Use VMConnect to restore known-good policy and retest |
-| Tailscale service crash or guest reboot | Retry via systemd and keep existing enrollment. Escalate on restart exhaustion. Keep managed clients from silently using direct IPv4, IPv6 or DNS |
-| VM unexpectedly stopped | Alert from the external check. Use a bounded, GoXVPN-only host-side restart mechanism for unexpected stops, with a maintenance interlock, backoff and escalation on recurrence. Never start a deliberately stopped VM outside the maintenance policy |
-| Host reboot, power outage or ISP loss | On recovery, resume through the normal boot and service sequence. During outage, preserve client leak protection. Avoid repeatedly restarting the guest for an upstream outage |
-| Key expired, revoked or device removed | Keep client traffic blocked. Re-enroll from the console using an approved credential only when authorized, manually approve, and retest. Verify product behavior across each supported client |
-| Isolation violation or suspicious guest changes | Withdraw exit approval and disconnect the guest vNIC. Preserve restricted evidence, revoke affected credentials, rebuild from verified media and repeat acceptance |
-| Restore or replacement | Restore reviewed configuration and data from approved encrypted backup. Re-enroll a rebuilt guest and remove the old identity. Restore vTPM-protected material only through a tested recovery procedure. Keep restored instances offline until identity duplication and network isolation are resolved |
+## After installation
 
-Use no residential LAN fallback and enable no alternate exit automatically. Tailscale documents fail-closed behavior for expired connectors. Verify actual behavior during service stop, client restart, node withdrawal, sleep/resume and network transitions. Managed OS controls may be needed to enforce lockdown. [Tailscale exit-node failure behavior](https://tailscale.com/docs/features/exit-nodes/troubleshooting)
+After installation, remove the ISO and leave the VHDX first in firmware boot order. Use Ubuntu's normal systemd service for Tailscale and verify it starts at guest boot and recovers after a service failure. Keep firewall rules persistent and verify them before enabling the exit. Patch the guest with signed package updates.
+
+Check the exit from an approved device outside the residence. If the residential link, host or guest is down, first check the failed layer and avoid repeated guest restarts during an ISP outage. Keep client local-network access disabled. Test actual tunnel-loss behavior on each supported platform. Use VMConnect to repair the guest without exposing management to the network.
+
+The host storage check is described in [host readiness](host-readiness.md). Investigate a warning and preserve the free-space floor without editing the existing workload's disks.
